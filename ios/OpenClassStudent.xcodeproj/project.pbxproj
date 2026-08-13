@@ -21,7 +21,7 @@
 		13B07F961A680F5B00A75B9A /* OpenClassStudent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenClassStudent.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = OpenClassStudent/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = OpenClassStudent/Info.plist; sourceTree = "<group>"; };
-		1A0ADD2728451B21B34AAB1C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = OpenClassStudent/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1A0ADD2728451B21B34AAB1C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = OpenClassStudent/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7CBDE24C73096799B0EED4A7 /* Pods-OpenClassStudent.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OpenClassStudent.release.xcconfig"; path = "Target Support Files/Pods-OpenClassStudent/Pods-OpenClassStudent.release.xcconfig"; sourceTree = "<group>"; };
 		8A4917292B8D8D480650369F /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-OpenClassStudent/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = OpenClassStudent/SplashScreen.storyboard; sourceTree = "<group>"; };
@@ -81,7 +81,6 @@
 				07C243048D73B4DA6B400489 /* Pods-OpenClassStudent.debug.xcconfig */,
 				7CBDE24C73096799B0EED4A7 /* Pods-OpenClassStudent.release.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
@@ -337,6 +336,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = OpenClassStudent/OpenClassStudent.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 77C7Q5JABT;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -356,7 +356,7 @@
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.english1.openclass.student;
-				PRODUCT_NAME = OpenClassStudent;
+				PRODUCT_NAME = "OpenClassStudent";
 				SWIFT_OBJC_BRIDGING_HEADER = "OpenClassStudent/OpenClassStudent-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -373,6 +373,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = OpenClassStudent/OpenClassStudent.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 77C7Q5JABT;
 				INFOPLIST_FILE = OpenClassStudent/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -387,7 +388,7 @@
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.english1.openclass.student;
-				PRODUCT_NAME = OpenClassStudent;
+				PRODUCT_NAME = "OpenClassStudent";
 				SWIFT_OBJC_BRIDGING_HEADER = "OpenClassStudent/OpenClassStudent-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

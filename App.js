@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import {
   Alert,
   Image,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -16,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import appConfig from './app.json';
 import { achievements, lessons, student } from './src/data';
 
 const colors = {
@@ -28,6 +30,12 @@ const colors = {
   line: '#E3E8E1',
   yellow: '#FFD15C',
   coral: '#EF7868',
+};
+
+const themes = {
+  light: { key: 'light', label: 'Light', paper: '#F7F8F3', surface: '#FFFFFF', accent: '#256F58', accentDark: '#174E3D', tint: '#DDEFE7' },
+  mint: { key: 'mint', label: 'Mint', paper: '#EEF7F2', surface: '#FCFFFD', accent: '#28765D', accentDark: '#15503D', tint: '#CFEADF' },
+  ocean: { key: 'ocean', label: 'Ocean', paper: '#EEF6F8', surface: '#FCFEFF', accent: '#2E7180', accentDark: '#205460', tint: '#D5EBF0' },
 };
 
 const navItems = [
@@ -55,7 +63,7 @@ function Avatar({ initials, size = 44, color = colors.green }) {
   );
 }
 
-function SideNavigation({ active, onChange }) {
+function SideNavigation({ active, onChange, theme }) {
   return (
     <View style={styles.sidebar}>
       <View style={styles.brandMark}>
@@ -66,9 +74,9 @@ function SideNavigation({ active, onChange }) {
         {navItems.map((item) => {
           const selected = active === item.key;
           return (
-            <Pressable key={item.key} onPress={() => onChange(item.key)} style={[styles.sideNavItem, selected && styles.sideNavItemActive]}>
-              <Ionicons name={selected ? item.activeIcon : item.icon} size={22} color={selected ? colors.greenDark : colors.muted} />
-              <Text style={[styles.sideNavText, selected && styles.sideNavTextActive]}>{item.label}</Text>
+            <Pressable key={item.key} onPress={() => onChange(item.key)} style={[styles.sideNavItem, selected && { backgroundColor: theme.tint }]}>
+              <Ionicons name={selected ? item.activeIcon : item.icon} size={22} color={selected ? theme.accentDark : colors.muted} />
+              <Text style={[styles.sideNavText, selected && { color: theme.accentDark, fontWeight: '800' }]}>{item.label}</Text>
             </Pressable>
           );
         })}
@@ -84,17 +92,17 @@ function SideNavigation({ active, onChange }) {
   );
 }
 
-function BottomNavigation({ active, onChange }) {
+function BottomNavigation({ active, onChange, theme }) {
   return (
     <View style={styles.bottomNav}>
       {navItems.map((item) => {
         const selected = active === item.key;
         return (
           <Pressable key={item.key} onPress={() => onChange(item.key)} style={styles.bottomNavItem}>
-            <View style={[styles.bottomIconWrap, selected && styles.bottomIconWrapActive]}>
-              <Ionicons name={selected ? item.activeIcon : item.icon} size={21} color={selected ? colors.greenDark : colors.muted} />
+            <View style={[styles.bottomIconWrap, selected && { backgroundColor: theme.tint }]}>
+              <Ionicons name={selected ? item.activeIcon : item.icon} size={21} color={selected ? theme.accentDark : colors.muted} />
             </View>
-            <Text style={[styles.bottomNavText, selected && styles.sideNavTextActive]}>{item.label}</Text>
+            <Text style={[styles.bottomNavText, selected && { color: theme.accentDark, fontWeight: '800' }]}>{item.label}</Text>
           </Pressable>
         );
       })}
@@ -224,16 +232,65 @@ function ProgressScreen({ compact }) {
   );
 }
 
-function SettingsScreen() {
+function AppModal({ visible, onClose, children }) {
   return (
-    <ScrollView contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>
-      <PageHeader title="Settings" subtitle="Manage your app settings." />
-      <View style={styles.card}>
-        <SettingsRow icon="notifications-outline" title="Notifications" toggle />
-        <SettingsRow icon="color-palette-outline" title="Theme" value="Light" onPress={() => Alert.alert('Theme', 'Theme selection will be implemented here.')} />
-        <SettingsRow icon="information-circle-outline" title="About" value="Version 1.0.0" last />
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.modalBackdrop}>
+        <Pressable accessibilityLabel="Close dialog" style={styles.modalDismissLayer} onPress={onClose} />
+        <View accessibilityViewIsModal style={styles.modalPanel}>
+          {children}
+        </View>
       </View>
-    </ScrollView>
+    </Modal>
+  );
+}
+
+function SettingsScreen({ theme, onThemeChange }) {
+  const [themeModalVisible, setThemeModalVisible] = useState(false);
+  const [aboutModalVisible, setAboutModalVisible] = useState(false);
+  const version = appConfig.expo.version;
+
+  return (
+    <>
+      <ScrollView contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>
+        <PageHeader title="Settings" subtitle="Manage your app settings." />
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
+          <SettingsRow icon="notifications-outline" title="Notifications" toggle theme={theme} />
+          <SettingsRow icon="color-palette-outline" title="Theme" value={theme.label} onPress={() => setThemeModalVisible(true)} theme={theme} />
+          <SettingsRow icon="information-circle-outline" title="About" value={`Version ${version}`} onPress={() => setAboutModalVisible(true)} theme={theme} />
+        </View>
+      </ScrollView>
+
+      <AppModal visible={themeModalVisible} onClose={() => setThemeModalVisible(false)}>
+        <View style={styles.modalHeader}>
+          <View><Text style={styles.modalTitle}>Choose theme</Text><Text style={styles.modalSubtitle}>Select an app color theme.</Text></View>
+          <Pressable accessibilityLabel="Close theme selection" onPress={() => setThemeModalVisible(false)} style={styles.modalCloseButton}><Ionicons name="close" size={21} color={colors.ink} /></Pressable>
+        </View>
+        <View style={styles.themeOptions}>
+          {Object.values(themes).map((option) => {
+            const selected = theme.key === option.key;
+            return (
+              <Pressable key={option.key} onPress={() => { onThemeChange(option.key); setThemeModalVisible(false); }} style={[styles.themeOption, selected && { borderColor: option.accentDark, backgroundColor: option.paper }]}>
+                <View style={styles.themeSwatches}><View style={[styles.themeSwatchLarge, { backgroundColor: option.paper }]} /><View style={[styles.themeSwatchSmall, { backgroundColor: option.accent }]} /></View>
+                <Text style={styles.themeOptionLabel}>{option.label}</Text>
+                <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? option.accentDark : colors.muted} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </AppModal>
+
+      <AppModal visible={aboutModalVisible} onClose={() => setAboutModalVisible(false)}>
+        <View style={styles.aboutIcon}><Ionicons name="sparkles" size={28} color={theme.accentDark} /></View>
+        <Text style={[styles.aboutName, { color: theme.accentDark }]}>{appConfig.expo.name}</Text>
+        <Text style={styles.aboutVersion}>Version {version}</Text>
+        <Text style={styles.aboutDescription}>OpenClass helps students manage lessons, schedules, and learning progress.</Text>
+        <View style={styles.aboutDivider} />
+        <View style={styles.aboutDetailRow}><Text style={styles.aboutDetailLabel}>Expo SDK</Text><Text style={styles.aboutDetailValue}>54</Text></View>
+        <View style={styles.aboutDetailRow}><Text style={styles.aboutDetailLabel}>Platform</Text><Text style={styles.aboutDetailValue}>{Platform.OS}</Text></View>
+        <Pressable onPress={() => setAboutModalVisible(false)} style={[styles.modalDoneButton, { backgroundColor: theme.accentDark }]}><Text style={styles.modalDoneText}>Done</Text></Pressable>
+      </AppModal>
+    </>
   );
 }
 
@@ -257,13 +314,15 @@ function ProfileScreen() {
   );
 }
 
-function SettingsRow({ icon, title, value, toggle, onPress, last }) {
+function SettingsRow({ icon, title, value, toggle, onPress, last, theme = themes.light }) {
   const [enabled, setEnabled] = useState(true);
   return (
-    <Pressable onPress={onPress} style={[styles.settingsRow, !last && styles.listDivider]}>
-      <View style={styles.settingsIcon}><Ionicons name={icon} size={20} color={colors.greenDark} /></View>
+    <Pressable accessibilityRole={onPress ? 'button' : undefined} onPress={onPress} style={[styles.settingsRow, !last && styles.listDivider]}>
+      <View style={[styles.settingsIcon, { backgroundColor: theme.tint }]}><Ionicons name={icon} size={20} color={theme.accentDark} /></View>
       <Text style={[styles.listTitle, styles.flexOne]}>{title}</Text>
-      {toggle ? <Switch value={enabled} onValueChange={setEnabled} trackColor={{ false: '#C8D0CB', true: '#8DC5B1' }} thumbColor={enabled ? colors.greenDark : colors.white} /> : <><Text style={styles.settingsValue}>{value}</Text><Ionicons name="chevron-forward" size={18} color={colors.muted} /></>}
+      <View style={styles.settingsAccessory}>
+        {toggle ? <Switch value={enabled} onValueChange={setEnabled} trackColor={{ false: '#C8D0CB', true: theme.tint }} thumbColor={enabled ? theme.accentDark : colors.white} /> : <><Text style={styles.settingsValue}>{value}</Text><Ionicons name="chevron-forward" size={18} color={colors.muted} /></>}
+      </View>
     </Pressable>
   );
 }
@@ -300,14 +359,16 @@ function AppShell() {
   const compact = width < 680;
   const [active, setActive] = useState('home');
   const [selectedLesson, setSelectedLesson] = useState(null);
+  const [themeKey, setThemeKey] = useState('light');
+  const theme = themes[themeKey];
   const screen = useMemo(() => {
     if (selectedLesson) return <LessonScreen lesson={selectedLesson} onBack={() => setSelectedLesson(null)} />;
     if (active === 'schedule') return <ScheduleScreen onOpen={setSelectedLesson} />;
     if (active === 'progress') return <ProgressScreen compact={compact} />;
     if (active === 'profile') return <ProfileScreen />;
-    if (active === 'settings') return <SettingsScreen />;
+    if (active === 'settings') return <SettingsScreen theme={theme} onThemeChange={setThemeKey} />;
     return <HomeScreen onOpen={setSelectedLesson} compact={compact} />;
-  }, [active, compact, selectedLesson]);
+  }, [active, compact, selectedLesson, theme]);
 
   const changeTab = (key) => {
     setSelectedLesson(null);
@@ -315,13 +376,13 @@ function AppShell() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.paper }]} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
       <View style={styles.appFrame}>
-        {wide ? <SideNavigation active={active} onChange={changeTab} /> : null}
-        <View style={styles.main}>{screen}</View>
+        {wide ? <SideNavigation active={active} onChange={changeTab} theme={theme} /> : null}
+        <View style={[styles.main, { backgroundColor: theme.paper }]}>{screen}</View>
       </View>
-      {!wide ? <BottomNavigation active={active} onChange={changeTab} /> : null}
+      {!wide ? <BottomNavigation active={active} onChange={changeTab} theme={theme} /> : null}
     </SafeAreaView>
   );
 }
@@ -434,7 +495,31 @@ const styles = StyleSheet.create({
   profileCardName: { fontFamily: font, color: colors.ink, fontSize: 23, fontWeight: '800' },
   settingsRow: { minHeight: 70, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
   settingsIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#E8F2ED', alignItems: 'center', justifyContent: 'center' },
+  settingsAccessory: { minWidth: 92, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
   settingsValue: { fontFamily: font, color: colors.muted, fontSize: 13 },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(23, 38, 31, 0.38)', padding: 20, alignItems: 'center', justifyContent: 'center' },
+  modalDismissLayer: { ...StyleSheet.absoluteFillObject },
+  modalPanel: { width: '100%', maxWidth: 430, borderRadius: 8, backgroundColor: colors.white, padding: 24, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
+  modalHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 },
+  modalTitle: { fontFamily: font, color: colors.ink, fontSize: 21, fontWeight: '800' },
+  modalSubtitle: { fontFamily: font, color: colors.muted, fontSize: 13, marginTop: 4 },
+  modalCloseButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
+  themeOptions: { gap: 10, marginTop: 22 },
+  themeOption: { minHeight: 68, borderWidth: 2, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  themeSwatches: { width: 46, height: 38, position: 'relative' },
+  themeSwatchLarge: { width: 38, height: 38, borderRadius: 7, borderWidth: 1, borderColor: colors.line },
+  themeSwatchSmall: { position: 'absolute', width: 18, height: 18, borderRadius: 9, right: 0, bottom: -1, borderWidth: 2, borderColor: colors.white },
+  themeOptionLabel: { flex: 1, fontFamily: font, color: colors.ink, fontSize: 15, fontWeight: '800' },
+  aboutIcon: { width: 58, height: 58, borderRadius: 18, alignSelf: 'center', backgroundColor: colors.yellow, alignItems: 'center', justifyContent: 'center' },
+  aboutName: { fontFamily: font, fontSize: 23, fontWeight: '800', textAlign: 'center', marginTop: 14 },
+  aboutVersion: { fontFamily: font, color: colors.muted, fontSize: 13, textAlign: 'center', marginTop: 3 },
+  aboutDescription: { fontFamily: font, color: colors.muted, fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: 18 },
+  aboutDivider: { height: 1, backgroundColor: colors.line, marginVertical: 18 },
+  aboutDetailRow: { minHeight: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  aboutDetailLabel: { fontFamily: font, color: colors.muted, fontSize: 13 },
+  aboutDetailValue: { fontFamily: font, color: colors.ink, fontSize: 13, fontWeight: '700', textTransform: 'capitalize' },
+  modalDoneButton: { minHeight: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
+  modalDoneText: { fontFamily: font, color: colors.white, fontSize: 14, fontWeight: '800' },
   signOutButton: { marginTop: 18, minHeight: 50, borderWidth: 1, borderColor: '#F2C4BD', borderRadius: 8, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   signOutText: { fontFamily: font, color: colors.coral, fontWeight: '800' },
   avatar: { alignItems: 'center', justifyContent: 'center' },

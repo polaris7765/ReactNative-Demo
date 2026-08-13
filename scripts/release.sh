@@ -9,11 +9,13 @@ usage() {
   cat <<'EOF'
 用法：
   npm run release
+  npm run release:ios
   npm run release:xcode
   npm run release:apk
 
 发布目标：
-  xcode    生成 ios/ Xcode 工程并打开 workspace
+  ios      构建内嵌 JS Bundle 的 Release 包并安装到 iPhone/iPad
+  xcode    生成 ios/ Xcode 工程并打开 workspace（Debug，需要 Metro）
   android  使用 EAS 云构建可安装的 Android APK
 EOF
 }
@@ -73,6 +75,20 @@ generate_xcode_project() {
   open "$workspace"
 }
 
+build_ios_release() {
+  require_command xcodebuild
+  require_command xcrun
+  require_command pod
+  require_compatible_xcode
+  require_modern_cocoapods
+
+  printf '\n正在构建 iOS Release 包。请连接并解锁 iPhone/iPad。\n'
+  printf 'Release 包会内嵌 JavaScript Bundle，运行时不需要 Metro。\n\n'
+  npx expo prebuild --platform ios
+  npx expo run:ios --configuration Release --device
+  npm pkg set 'scripts.ios=expo start --ios' 'scripts.android=expo start --android'
+}
+
 build_android_apk() {
   printf '\nAndroid APK 将通过 EAS 云端构建。首次运行需要登录 Expo 账号。\n'
   printf '构建完成后，终端会显示 APK 下载链接。\n\n'
@@ -81,14 +97,16 @@ build_android_apk() {
 
 select_target() {
   printf '请选择发布目标：\n'
-  printf '  1) 生成 Xcode 工程\n'
-  printf '  2) 构建 Android APK\n'
+  printf '  1) 构建并安装 iOS Release 包\n'
+  printf '  2) 生成 Xcode 工程（Debug）\n'
+  printf '  3) 构建 Android APK\n'
   printf '  0) 退出\n'
-  read -r -p '请输入选项 [0-2]: ' selection
+  read -r -p '请输入选项 [0-3]: ' selection
 
   case "$selection" in
-    1) target='xcode' ;;
-    2) target='android' ;;
+    1) target='ios-release' ;;
+    2) target='xcode' ;;
+    3) target='android' ;;
     0) exit 0 ;;
     *)
       printf '无效选项：%s\n' "$selection" >&2
@@ -103,7 +121,10 @@ if [[ -z "$target" ]]; then
 fi
 
 case "$target" in
-  xcode|ios)
+  ios|ios-release|release-ios)
+    build_ios_release
+    ;;
+  xcode)
     generate_xcode_project
     ;;
   android|apk)
