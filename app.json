@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "OpenClass Student",
+    "slug": "onlineclassapp",
+    "version": "1.0.0",
+    "scheme": "openclass",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F7F8F3",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.english1.openclass.student"
+    },
+    "android": {
+      "package": "com.english1.openclass.student",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "OpenClass Student",
+      "shortName": "OpenClass"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
