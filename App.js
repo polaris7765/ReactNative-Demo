@@ -66,10 +66,12 @@ function Avatar({ initials, size = 44, color = colors.green }) {
 function SideNavigation({ active, onChange, theme }) {
   return (
     <View style={styles.sidebar}>
-      <View style={styles.brandMark}>
-        <Ionicons name="sparkles" size={23} color={colors.greenDark} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={styles.brandMark}>
+          <Ionicons name="sparkles" size={23} color={colors.greenDark} />
+        </View>
+        <Text style={styles.brandName}>Online Class</Text>
       </View>
-      <Text style={styles.brandName}>OpenClass</Text>
       <View style={styles.sideNavItems}>
         {navItems.map((item) => {
           const selected = active === item.key;
@@ -151,7 +153,7 @@ function UpcomingLesson({ lesson, onOpen, compact }) {
       {!compact ? (
         <View style={styles.heroArt}>
           <View style={styles.artSun} />
-          <Image source={{ uri: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80' }} resizeMode="cover" style={styles.heroImage} />
+          <Image source={{ uri: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80' }} resizeMode="contain" style={styles.heroImage} />
         </View>
       ) : null}
     </LinearGradient>
@@ -161,7 +163,7 @@ function UpcomingLesson({ lesson, onOpen, compact }) {
 function HomeScreen({ onOpen, compact }) {
   const nextLesson = lessons[0];
   return (
-    <ScrollView contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={true}>
       <PageHeader title={`Welcome back, ${student.firstName}`} subtitle="Ready for your next adventure?" />
       <UpcomingLesson lesson={nextLesson} onOpen={onOpen} compact={compact} />
       <View style={[styles.sectionRow, compact && styles.sectionRowCompact]}>
@@ -170,7 +172,7 @@ function HomeScreen({ onOpen, compact }) {
             <Text style={styles.sectionTitle}>Coming up</Text>
             <Pressable><Text style={styles.textLink}>View schedule</Text></Pressable>
           </View>
-          <View style={styles.card}>
+          <View style={[styles.card, compact && styles.sectionRowCompact]}>
             {lessons.slice(1).map((lesson, index) => (
               <Pressable key={lesson.id} onPress={() => onOpen(lesson)} style={[styles.lessonListItem, index > 0 && styles.listDivider]}>
                 <View style={[styles.dateTile, { backgroundColor: lesson.accent }]}><Text style={styles.dateTileDay}>{lesson.dateLabel}</Text><Text style={styles.dateTileTime}>{lesson.time}</Text></View>
@@ -354,9 +356,9 @@ function LessonScreen({ lesson, onBack }) {
 }
 
 function AppShell() {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wide = width >= 900;
-  const compact = width < 680;
+  const compact = width < 680 && height >= width;
   const [active, setActive] = useState('home');
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [themeKey, setThemeKey] = useState('light');
@@ -377,7 +379,7 @@ function AppShell() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.paper }]} edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="dark" hidden={true} />
       <View style={styles.appFrame}>
         {wide ? <SideNavigation active={active} onChange={changeTab} theme={theme} /> : null}
         <View style={[styles.main, { backgroundColor: theme.paper }]}>{screen}</View>
@@ -403,8 +405,8 @@ const styles = StyleSheet.create({
   sidebar: { width: 230, paddingHorizontal: 22, paddingTop: 30, paddingBottom: 24, backgroundColor: colors.white, borderRightWidth: 1, borderRightColor: colors.line },
   brandMark: { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.yellow, alignItems: 'center', justifyContent: 'center' },
   brandName: { fontFamily: font, fontSize: 21, fontWeight: '800', color: colors.ink, marginTop: 10 },
-  sideNavItems: { gap: 8, marginTop: 48 },
-  sideNavItem: { height: 48, borderRadius: 8, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 13 },
+  sideNavItems: { gap: 8, marginTop: 12 },
+  sideNavItem: { height: 40, borderRadius: 8, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 13 },
   sideNavItemActive: { backgroundColor: '#DDEFE7' },
   sideNavText: { fontFamily: font, color: colors.muted, fontSize: 15, fontWeight: '600' },
   sideNavTextActive: { color: colors.greenDark, fontWeight: '800' },
@@ -441,8 +443,8 @@ const styles = StyleSheet.create({
   secondaryButtonText: { color: colors.greenDark },
   disabledButton: { backgroundColor: '#AEB7B2' },
   heroArt: { flex: 0.88, minWidth: 280, position: 'relative', justifyContent: 'flex-end' },
-  artSun: { position: 'absolute', width: 230, height: 230, borderRadius: 115, backgroundColor: '#FFF2B6', top: 28, right: 45 },
-  heroImage: { width: '100%', height: '86%' },
+  artSun: { position: 'absolute', width: 100, height: 100, borderRadius: 115, backgroundColor: '#FFF2B6', top: 100, right: 100 },
+  heroImage: { position: 'absolute', alignItems: 'center', borderWidth: 1, borderColor: colors.paper, width: '58%', top: 30, right: 30, bottom: 30, borderRadius: 8 },
   sectionRow: { flexDirection: 'row', gap: 22, marginTop: 28, alignItems: 'flex-start' },
   sectionRowCompact: { flexDirection: 'column' },
   sectionColumn: { minWidth: 0, width: '100%' },
@@ -450,7 +452,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: font, color: colors.ink, fontSize: 20, fontWeight: '800', marginBottom: 14 },
   textLink: { fontFamily: font, color: colors.green, fontWeight: '700', fontSize: 13, marginBottom: 14 },
   card: { backgroundColor: colors.white, borderRadius: 8, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
-  lessonListItem: { minHeight: 90, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  lessonListItem: { minHeight: 101, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 14 },
   listDivider: { borderTopWidth: 1, borderTopColor: colors.line },
   dateTile: { width: 66, height: 58, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   dateTileDay: { fontFamily: font, color: colors.ink, fontSize: 11, fontWeight: '800' },
